@@ -1,18 +1,31 @@
-import { Builder, Browser } from "selenium-webdriver";
+import assert from 'node:assert';
+import { Builder, Browser, WebDriver, By, until } from 'selenium-webdriver';
 
 async function main() {
-    const driver = await new Builder()
-        .forBrowser(Browser.CHROME) // Bisa diganti dengan Browser.EDGE, Browser.FIREFOX, dll.
-        .build();
+  const driver = await new Builder().forBrowser(Browser.CHROME).build();
 
-    try {
-        await driver.get("https://www.google.com");
-        console.log(await driver.getTitle());
-        await driver.sleep(3000);
-
-    } finally {
-        await driver.quit();
-    }
+  try {
+    await tc_01(driver);
+  } catch (error) {
+    console.error(`[ERROR] Failed to Execute: ${error}`);
+  } finally {
+    await driver.quit();
+  }
 }
 
-main().catch(console.error);
+async function tc_01(driver: WebDriver) {
+  await driver.get('https://www.saucedemo.com/');
+
+  await driver.findElement(By.id('user-name')).sendKeys('standard_user');
+  await driver.findElement(By.id('password')).sendKeys('secret_sauce');
+  await driver.findElement(By.id('login-button')).click();
+
+  await driver.wait(until.urlContains('/inventory.html'), 5000);
+
+  const currentUrl = await driver.getCurrentUrl();
+  assert.ok(currentUrl.includes('/inventory.html'), '[ERROR] Failed to Navigate');
+
+  console.log('[PASS] TC01 / User Login');
+}
+
+main();
